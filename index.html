@@ -7,6 +7,7 @@
   <meta name="description" content="The Mauritanian Energy Pioneers Club is a student-led club at the University of Nouakchott working for the development of Mauritania's energy sector and sustainability.">
   <meta name="theme-color" content="#122314">
   <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lilita+One&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -20,7 +21,7 @@
   <header class="site-header">
     <nav class="nav" aria-label="Primary" data-i18n-aria="ariaPrimary">
       <a class="brand" href="#top" aria-label="MEPC home" data-i18n-aria="ariaHome">
-        <img src="assets/mepc-logo.jpg" alt="" width="44" height="44">
+        <img src="assets/mepc-logo.webp" alt="" width="44" height="44">
         <span class="brand-name">MEPC</span>
       </a>
 
@@ -65,7 +66,7 @@
       <div class="hero-visual" aria-hidden="true">
         <div class="ring ring-outer"></div>
         <div class="ring ring-inner"></div>
-        <img class="hero-logo" src="assets/mepc-logo.jpg" alt="" width="1471" height="1554">
+        <img class="hero-logo" src="assets/mepc-logo.webp" alt="" width="1024" height="1024">
       </div>
     </section>
 
@@ -172,7 +173,7 @@
         <div class="join-copy reveal">
           <h2 id="join-title" class="display section-title" data-i18n="joinTitle">Join MEPC</h2>
           <p class="lead" data-i18n="joinLead">Fill in your details to apply for membership. You will need your University of Nouakchott student number.</p>
-          <p class="join-note" data-i18n="joinNote">When you send the form, your email app opens with your application ready. Send that email to complete your request.</p>
+          <p class="join-note" data-i18n="joinNote">Send it by email or WhatsApp: the app opens with your application written for you. Press send there to complete your request.</p>
         </div>
 
         <form class="join-form reveal" id="join-form" novalidate>
@@ -197,10 +198,13 @@
             <p class="field-hint" id="f-uni-hint" data-i18n="fUniHint">The letter C followed by 5 digits, for example C31202.</p>
             <p class="field-error" id="f-uni-err" aria-live="polite"></p>
           </div>
-          <button class="btn btn-primary btn-submit" type="submit" data-i18n="fSubmit">Send application</button>
+          <div class="form-actions">
+            <button class="btn btn-submit" type="submit" name="channel" value="email" data-i18n="fSubmitEmail">Send by email</button>
+            <button class="btn btn-whatsapp" type="submit" name="channel" value="whatsapp" id="wa-btn" data-i18n="fSubmitWa">Send on WhatsApp</button>
+          </div>
           <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
           <div class="form-fallback" id="form-fallback" hidden>
-            <p><span data-i18n="fallbackText">If your email app did not open, copy your application and send it to</span> <a href="mailto:moussamed06@icloud.com" dir="ltr">moussamed06@icloud.com</a></p>
+            <p><span data-i18n="fallbackText">If nothing opened, copy your application and send it to</span> <a class="js-email" dir="ltr">moussamed06 [at] icloud.com</a></p>
             <label class="visually-hidden" for="fallback-text" data-i18n="fallbackLabel">Your application</label>
             <textarea id="fallback-text" rows="9" readonly dir="auto"></textarea>
             <button type="button" class="btn btn-copy" id="copy-btn" data-i18n="copyBtn">Copy application</button>
@@ -250,7 +254,7 @@
         <dl class="contact-list reveal">
           <div>
             <dt data-i18n="contactEmail">Email</dt>
-            <dd><a href="mailto:moussamed06@icloud.com" dir="ltr">moussamed06@icloud.com</a></dd>
+            <dd><a class="js-email" dir="ltr">moussamed06 [at] icloud.com</a></dd>
           </div>
           <div>
             <dt data-i18n="contactPhone">Phone</dt>
@@ -273,7 +277,7 @@
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        <img src="assets/mepc-logo.jpg" alt="MEPC logo" width="72" height="72" data-i18n-alt="logoAlt">
+        <img src="assets/mepc-logo.webp" alt="MEPC logo" width="72" height="72" data-i18n-alt="logoAlt">
         <div>
           <p class="footer-name" data-i18n="footerName">Mauritanian Energy Pioneers Club</p>
           <p class="footer-tag" data-i18n="footerTag">A student club at the University of Nouakchott, founded in 2026.</p>

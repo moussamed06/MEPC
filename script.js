@@ -5,8 +5,13 @@
      Settings you can edit
      ------------------------------------------------------------------ */
 
-  // Where membership applications are sent (opens the visitor's email app).
-  var MEMBERSHIP_EMAIL = "moussamed06@icloud.com";
+  // Club email: used for the contact link and membership applications.
+  // Written in two parts so spam bots scanning the page don't pick it up.
+  var MEMBERSHIP_EMAIL = ["moussamed06", "icloud.com"].join("@");
+
+  // WhatsApp number for applications, digits only with country code.
+  // Leave "" to hide the "Send on WhatsApp" button.
+  var WHATSAPP_NUMBER = "22234001035";
 
   // Paste a Google Drive folder link for each archive category.
   // Leave "" to show "Coming soon".
@@ -69,19 +74,21 @@
       act4Body: "Challenges that invite members to design solutions to real energy and sustainability problems.",
       joinTitle: "Join MEPC",
       joinLead: "Fill in your details to apply for membership. You will need your University of Nouakchott student number.",
-      joinNote: "When you send the form, your email app opens with your application ready. Send that email to complete your request.",
+      joinNote: "Send it by email or WhatsApp: the app opens with your application written for you. Press send there to complete your request.",
       fName: "Full name",
       fEmail: "Email",
       fPhone: "Phone number",
       fUni: "University number",
       fUniHint: "The letter C followed by 5 digits, for example C31202.",
-      fSubmit: "Send application",
+      fSubmitEmail: "Send by email",
+      fSubmitWa: "Send on WhatsApp",
       errName: "Enter your full name.",
       errEmail: "Enter a valid email address, for example name@example.com.",
       errPhone: "Enter an 8-digit Mauritanian number, with or without +222.",
       errUni: "Enter C followed by 5 digits, for example C31202.",
       okStatus: "Your email app is opening with your application. Send the email to complete your request.",
-      fallbackText: "If your email app did not open, copy your application and send it to",
+      okStatusWa: "WhatsApp is opening with your application. Press send to complete your request.",
+      fallbackText: "If nothing opened, copy your application and send it to",
       fallbackLabel: "Your application",
       copyBtn: "Copy application",
       copied: "Copied",
@@ -153,19 +160,21 @@
       act4Body: "تحديات تدعو الأعضاء إلى ابتكار حلول لمشكلات حقيقية في الطاقة والاستدامة.",
       joinTitle: "انضم إلى MEPC",
       joinLead: "املأ بياناتك لتقديم طلب العضوية. ستحتاج إلى رقمك الجامعي في جامعة نواكشوط.",
-      joinNote: "عند إرسال الاستمارة، يُفتح تطبيق البريد لديك وفيه طلبك جاهزاً. أرسل تلك الرسالة لإتمام طلبك.",
+      joinNote: "أرسله عبر البريد الإلكتروني أو واتساب: يُفتح التطبيق وفيه طلبك مكتوباً. اضغط إرسال هناك لإتمام طلبك.",
       fName: "الاسم الكامل",
       fEmail: "البريد الإلكتروني",
       fPhone: "رقم الهاتف",
       fUni: "الرقم الجامعي",
       fUniHint: "الحرف C متبوعاً بخمسة أرقام، مثل C31202.",
-      fSubmit: "أرسل الطلب",
+      fSubmitEmail: "أرسل عبر البريد",
+      fSubmitWa: "أرسل عبر واتساب",
       errName: "أدخل اسمك الكامل.",
       errEmail: "أدخل بريداً إلكترونياً صحيحاً، مثل name@example.com.",
       errPhone: "أدخل رقماً موريتانياً من 8 أرقام، مع +222 أو بدونه.",
       errUni: "أدخل الحرف C متبوعاً بخمسة أرقام، مثل C31202.",
       okStatus: "يُفتح الآن تطبيق البريد وفيه طلبك. أرسل الرسالة لإتمام طلبك.",
-      fallbackText: "إذا لم يُفتح تطبيق البريد، انسخ طلبك وأرسله إلى",
+      okStatusWa: "يُفتح الآن واتساب وفيه طلبك. اضغط إرسال لإتمام طلبك.",
+      fallbackText: "إذا لم يُفتح أي تطبيق، انسخ طلبك وأرسله إلى",
       fallbackLabel: "طلبك",
       copyBtn: "انسخ الطلب",
       copied: "تم النسخ",
@@ -278,6 +287,16 @@
   var fallbackText = document.getElementById("fallback-text");
   var copyBtn = document.getElementById("copy-btn");
 
+  var lastChannel = "email";
+  var waBtn = document.getElementById("wa-btn");
+  if (waBtn && !WHATSAPP_NUMBER) waBtn.hidden = true;
+
+  // Fill in the protected email links
+  document.querySelectorAll(".js-email").forEach(function (a) {
+    a.href = "mailto:" + MEMBERSHIP_EMAIL;
+    a.textContent = MEMBERSHIP_EMAIL;
+  });
+
   function clearStatus() {
     if (statusEl) statusEl.textContent = "";
     if (fallbackEl) fallbackEl.hidden = true;
@@ -303,7 +322,7 @@
   function refreshFormErrors() {
     if (!form) return;
     form.querySelectorAll("input[aria-invalid='true']").forEach(checkField);
-    if (statusEl && statusEl.textContent) statusEl.textContent = t("okStatus");
+    if (statusEl && statusEl.textContent) statusEl.textContent = t(lastChannel === "whatsapp" ? "okStatusWa" : "okStatus");
     if (copyBtn) copyBtn.textContent = t("copyBtn");
   }
 
@@ -346,15 +365,24 @@
         t("fPhone") + ": " + f.phone.value.trim(),
         t("fUni") + ": " + f.uni.value.trim().toUpperCase()
       ];
-      var href = "mailto:" + MEMBERSHIP_EMAIL +
-        "?subject=" + encodeURIComponent(t("mailSubject")) +
-        "&body=" + encodeURIComponent(lines.join("\n"));
+      var message = t("mailSubject") + "\n\n" + lines.join("\n");
+      lastChannel = (e.submitter && e.submitter.value === "whatsapp" && WHATSAPP_NUMBER) ? "whatsapp" : "email";
 
-      statusEl.textContent = t("okStatus");
-      // Fallback for visitors without an email app (e.g. Facebook in-app browser)
-      fallbackText.value = t("mailSubject") + "\n\n" + lines.join("\n");
+      // Always show the copyable text too, for visitors with neither app set up
+      fallbackText.value = message;
       fallbackEl.hidden = false;
-      window.location.href = href;
+
+      if (lastChannel === "whatsapp") {
+        statusEl.textContent = t("okStatusWa");
+        var wa = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
+        var win = window.open(wa, "_blank");
+        if (win) { win.opener = null; } else { window.location.href = wa; }
+      } else {
+        statusEl.textContent = t("okStatus");
+        window.location.href = "mailto:" + MEMBERSHIP_EMAIL +
+          "?subject=" + encodeURIComponent(t("mailSubject")) +
+          "&body=" + encodeURIComponent(lines.join("\n"));
+      }
     });
 
     copyBtn.addEventListener("click", function () {
